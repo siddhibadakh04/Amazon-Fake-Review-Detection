@@ -1,0 +1,5 @@
+Model,Split,Accuracy,Precision,Recall,F1-Score
+Tuned KNN,Training,0.999,0.999,0.999,0.999
+Tuned KNN,Validation,0.656,0.657,0.656,0.656
+Tuned Decision Tree,Training,0.718,0.759,0.718,0.706
+Tuned Decision Tree,Validation,0.66,0.685,0.66,0.649

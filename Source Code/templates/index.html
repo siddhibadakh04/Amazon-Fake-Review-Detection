@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Amazon Fake Review Detection</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f4f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #182848;
+        }
+
+        h2 {
+            color: #243b55;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        textarea, select, input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            background: #243b55;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #141e30;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .genuine {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .fake {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .error {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .note {
+            color: #666;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Amazon Fake Review Detection</h1>
+
+    <p style="text-align:center;">
+        Machine Learning Based Review Classification System
+    </p>
+
+
+    <!-- SINGLE REVIEW PREDICTION -->
+
+    <div class="card">
+
+        <h2>Single Review Detection</h2>
+
+        <form id="predictionForm">
+
+            <label>Enter Product Review</label>
+
+            <textarea
+                id="review"
+                placeholder="Enter your Amazon product review..."
+                required></textarea>
+
+
+            <label>Select Rating</label>
+
+            <select id="rating" required>
+
+                <option value="">Select Rating</option>
+                <option value="1">1 Star</option>
+                <option value="2">2 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="5">5 Stars</option>
+
+            </select>
+
+
+            <label>Select Product Category</label>
+
+            <select id="category" required>
+
+                <option value="">Select Category</option>
+                <option value="Books">Books</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Home and Kitchen">Home and Kitchen</option>
+                <option value="Kindle Store">Kindle Store</option>
+                <option value="Pet Supplies">Pet Supplies</option>
+                <option value="Sports and Outdoors">Sports and Outdoors</option>
+                <option value="Tools and Home Improvement">Tools and Home Improvement</option>
+
+            </select>
+
+
+            <button type="submit">
+                Predict Review
+            </button>
+
+        </form>
+
+
+        <div id="result"></div>
+
+    </div>
+
+
+    <!-- BULK REVIEW PREDICTION -->
+
+    <div class="card">
+
+        <h2>Bulk Review Detection</h2>
+
+        <p>
+            Upload a CSV file containing multiple Amazon reviews
+            to classify them together.
+        </p>
+
+        <form
+            action="/batch_predict"
+            method="POST"
+            enctype="multipart/form-data">
+
+            <label>Select CSV File</label>
+
+            <input
+                type="file"
+                name="file"
+                accept=".csv"
+                required>
+
+            <button type="submit">
+                Upload and Predict
+            </button>
+
+        </form>
+
+        <p class="note">
+            Required CSV columns: text_, rating, category.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+document.getElementById("predictionForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const resultDiv = document.getElementById("result");
+
+        const review = document.getElementById("review").value;
+        const rating = document.getElementById("rating").value;
+        const category = document.getElementById("category").value;
+
+        resultDiv.style.display = "block";
+        resultDiv.className = "";
+        resultDiv.innerHTML = "Processing prediction...";
+
+        try {
+
+            const response = await fetch("/predict", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    review: review,
+                    rating: rating,
+                    category: category
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Prediction failed.");
+            }
+
+            resultDiv.className =
+                data.prediction === "Genuine Review"
+                ? "genuine"
+                : "fake";
+
+            resultDiv.innerHTML = `
+                <h3>${data.prediction}</h3>
+                <p>Confidence: ${data.confidence}%</p>
+            `;
+
+        }
+
+        catch(error) {
+
+            resultDiv.className = "error";
+            resultDiv.innerHTML = error.message;
+
+        }
+
+    }
+
+);
+
+</script>
+
+</body>
+</html>
